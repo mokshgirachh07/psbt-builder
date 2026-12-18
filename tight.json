@@ -1,0 +1,11 @@
+{
+  "utxos": [
+    { "txid": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "vout": 0, "value": 60100, "kind": "p2wpkh" },
+    { "txid": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "vout": 1, "value": 50000, "kind": "p2wpkh" }
+  ],
+  "payments": [
+    { "address": "bcrt1qexampleaddress", "value": 60000 }
+  ],
+  "change_address": "bcrt1qchangeaddress",
+  "fee_rate": 2.0
+}

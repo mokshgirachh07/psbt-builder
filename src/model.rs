@@ -9,6 +9,17 @@ pub enum InputKind {
     P2tr,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Default, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum OutputKind {
+    P2pkh,
+    P2sh,
+    #[default]
+    P2wpkh,
+    P2wsh,
+    P2tr,
+}
+
 #[derive(Debug, Clone, Deserialize)]
 pub struct Utxo {
     pub txid: String,
@@ -21,6 +32,8 @@ pub struct Utxo {
 pub struct Payment {
     pub address: String,
     pub value: u64, // in satoshis
+    #[serde(default)]
+    pub kind: OutputKind, // used for fee estimation; defaults to p2wpkh
 }
 
 #[derive(Debug, Deserialize)]
@@ -63,5 +76,19 @@ mod tests {
     fn rejects_unknown_input_kind() {
         let json = r#"{"txid":"aa","vout":0,"value":1,"kind":"p2xyz"}"#;
         assert!(serde_json::from_str::<Utxo>(json).is_err());
+    }
+
+    #[test]
+    fn payment_kind_defaults_to_p2wpkh() {
+        let json = r#"{"address": "x", "value": 1}"#;
+        let p: Payment = serde_json::from_str(json).unwrap();
+        assert_eq!(p.kind, OutputKind::P2wpkh);
+    }
+
+    #[test]
+    fn payment_kind_can_be_set() {
+        let json = r#"{"address": "x", "value": 1, "kind": "p2tr"}"#;
+        let p: Payment = serde_json::from_str(json).unwrap();
+        assert_eq!(p.kind, OutputKind::P2tr);
     }
 }
