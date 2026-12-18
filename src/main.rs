@@ -1,4 +1,5 @@
 mod model;
+mod selection;
 
 use std::env;
 
@@ -33,4 +34,33 @@ fn main() {
     }
     println!("Change address: {}", req.change_address);
     println!("Fee rate: {} sat/vB", req.fee_rate);
+
+    println!();
+    println!("Coin selection for {} sats (before fees):", to_pay);
+    let results = [
+        (
+            "largest-first",
+            selection::largest_first(&req.utxos, to_pay),
+        ),
+        (
+            "smallest-first",
+            selection::smallest_first(&req.utxos, to_pay),
+        ),
+    ];
+    for (name, result) in results {
+        match result {
+            Ok(sel) => {
+                println!(
+                    "  {}: {} coins, {} sats",
+                    name,
+                    sel.selected.len(),
+                    sel.total
+                );
+                for u in &sel.selected {
+                    println!("      {}:{}  {} sats", u.txid, u.vout, u.value);
+                }
+            }
+            Err(e) => println!("  {}: {}", name, e),
+        }
+    }
 }
